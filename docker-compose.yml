@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      CARRIER_A_URL: http://carrier-a:4001
+      CARRIER_B_URL: http://carrier-b:4002
+      CARRIER_C_URL: http://carrier-c:4003
+      CARRIER_TIMEOUT_MS: 1000
+      RETRY_MAX_ATTEMPTS: 2
+      RETRY_DELAY_MS: 200
+      CIRCUIT_TIMEOUT_MS: 3000
+      CIRCUIT_ERROR_THRESHOLD_PERCENT: 50
+      CIRCUIT_VOLUME_THRESHOLD: 3
+      CIRCUIT_ROLLING_WINDOW_MS: 30000
+      CIRCUIT_RESET_TIMEOUT_MS: 10000
+    restart: unless-stopped
+
+  # Os simuladores carrier-a, carrier-b e carrier-c entram aqui (P2-5).
