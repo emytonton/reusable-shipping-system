@@ -9,3 +9,10 @@ export interface CarrierAdapter {
   readonly id: string;
   quote(request: QuoteRequest): Promise<Quote[]>;
 }
+
+/** Opções comuns dos adapters que chamam uma transportadora por HTTP. */
+export interface HttpCarrierOptions {
+  baseUrl: string;
+  /** Timeout de cada tentativa. */
+  timeoutMs: number;
+}

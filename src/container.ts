@@ -1,22 +1,36 @@
 import type { AppDependencies } from './app';
-import { StubCarrierAdapter } from './carriers/adapters/stub-carrier.adapter';
+import type { CarrierAdapter } from './carriers/carrier-adapter';
+import { carrierAdapterFactories } from './carriers/carrier-adapter-factories';
 import { CarrierRegistry } from './carriers/carrier-registry';
 import type { AppConfig } from './config';
 import { QuoteService } from './quotes/quote.service';
 import { PassThroughExecutor } from './resilience/pass-through-executor';
 
+/** Cria os adapters das transportadoras que têm URL configurada no ambiente. */
+function buildAdapters(config: AppConfig): CarrierAdapter[] {
+  return config.carriers.flatMap(({ id, url }) => {
+    const factory = carrierAdapterFactories[id];
+    if (!factory) {
+      console.warn(`[config] ${id} tem URL configurada, mas não há Adapter registrado. Ignorando.`);
+      return [];
+    }
+    return [factory({ baseUrl: url, timeoutMs: config.resilience.attemptTimeoutMs })];
+  });
+}
+
 /**
  * Raiz de composição: o único lugar que conhece as implementações concretas.
  * Todo o resto do serviço depende só de interfaces.
  */
-export function buildDependencies(_config: AppConfig): AppDependencies {
-  // Provisório: adapters com valores fixos e executor sem resiliência.
-  const registry = new CarrierRegistry([
-    new StubCarrierAdapter('carrier-a', [{ service: 'standard', priceCents: 2490, deliveryDays: 5 }]),
-    new StubCarrierAdapter('carrier-b', [{ service: 'express', priceCents: 3990, deliveryDays: 2 }]),
-    new StubCarrierAdapter('carrier-c', [{ service: 'economy', priceCents: 3150, deliveryDays: 3 }]),
-  ]);
-  const executor = new PassThroughExecutor();
+export function buildDependencies(config: AppConfig): AppDependencies {
+  const carrierRegistry = new CarrierRegistry(buildAdapters(config));
 
-  return { quoteService: new QuoteService(registry, executor) };
+  // Provisório até a resiliência real (Retry + Circuit Breaker) entrar.
+  const resilienceExecutor = new PassThroughExecutor();
+
+  return {
+    carrierRegistry,
+    resilienceExecutor,
+    quoteService: new QuoteService(carrierRegistry, resilienceExecutor),
+  };
 }
