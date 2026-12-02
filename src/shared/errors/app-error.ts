@@ -1,0 +1,15 @@
+/**
+ * Erro de aplicação com status HTTP e código estável.
+ * O tratador de erros transforma qualquer `AppError` na mesma estrutura de resposta.
+ */
+export class AppError extends Error {
+  constructor(
+    readonly statusCode: number,
+    readonly code: string,
+    message: string,
+    readonly details?: unknown,
+  ) {
+    super(message);
+    this.name = new.target.name;
+  }
+}
