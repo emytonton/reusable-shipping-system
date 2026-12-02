@@ -28,8 +28,46 @@ export const openApiDocument = {
       'converte as respostas para um formato único e devolve as opções ordenadas. ' +
       'As transportadoras, os preços e os prazos são simulados.',
   },
-  tags: [{ name: 'Cotações' }],
+  tags: [{ name: 'Cotações' }, { name: 'Status' }],
   paths: {
+    '/health': {
+      get: {
+        tags: ['Status'],
+        summary: 'Informa se a API está no ar',
+        responses: {
+          '200': {
+            description: 'API no ar',
+            content: { 'application/json': { example: { status: 'ok', uptimeSeconds: 42 } } },
+          },
+        },
+      },
+    },
+    '/v1/carriers': {
+      get: {
+        tags: ['Status'],
+        summary: 'Lista as transportadoras e o estado do circuito de cada uma',
+        description:
+          '`CLOSED`: chamadas normais. `OPEN`: a transportadora falhou demais e não é chamada por um tempo. ' +
+          '`HALF_OPEN`: uma chamada de teste decide se o circuito volta a fechar.',
+        responses: {
+          '200': {
+            description: 'Transportadoras ativas',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/CarriersResponse' },
+                example: {
+                  carriers: [
+                    { id: 'carrier-a', circuitState: 'CLOSED' },
+                    { id: 'carrier-b', circuitState: 'CLOSED' },
+                    { id: 'carrier-c', circuitState: 'OPEN' },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    },
     '/v1/quotes': {
       post: {
         tags: ['Cotações'],
@@ -151,6 +189,23 @@ export const openApiDocument = {
         properties: {
           quotes: { type: 'array', items: { $ref: '#/components/schemas/Quote' } },
           unavailableCarriers: { type: 'array', items: { $ref: '#/components/schemas/UnavailableCarrier' } },
+        },
+      },
+      CarriersResponse: {
+        type: 'object',
+        required: ['carriers'],
+        properties: {
+          carriers: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['id', 'circuitState'],
+              properties: {
+                id: { type: 'string', example: 'carrier-a' },
+                circuitState: { type: 'string', enum: ['CLOSED', 'OPEN', 'HALF_OPEN'] },
+              },
+            },
+          },
         },
       },
       ErrorResponse: {
