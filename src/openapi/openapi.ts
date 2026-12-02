@@ -118,7 +118,7 @@ export const openApiDocument = {
                     value: {
                       quotes: [
                         { carrier: 'carrier-a', service: 'standard', priceCents: 2490, deliveryDays: 5 },
-                        { carrier: 'carrier-c', service: 'economy', priceCents: 3150, deliveryDays: 3 },
+                        { carrier: 'carrier-c', service: 'standard', priceCents: 3150, deliveryDays: 3 },
                         { carrier: 'carrier-b', service: 'express', priceCents: 3990, deliveryDays: 2 },
                       ],
                       unavailableCarriers: [],
