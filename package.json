@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "client:store": "tsx clients/store/index.ts"
+    "client:store": "tsx clients/store/index.ts",
+    "simulator": "tsx simulator/index.ts"
   },
   "author": "",
   "license": "MIT",
