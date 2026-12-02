@@ -1,3 +1,12 @@
+x-simulator: &simulator
+  build: ./simulator
+  restart: unless-stopped
+
+x-simulator-healthcheck: &simulator-healthcheck
+  interval: 5s
+  timeout: 2s
+  retries: 5
+
 services:
   api:
     build: .
@@ -17,5 +26,32 @@ services:
       CIRCUIT_ROLLING_WINDOW_MS: 30000
       CIRCUIT_RESET_TIMEOUT_MS: 10000
     restart: unless-stopped
+    depends_on:
+      carrier-a: { condition: service_healthy }
+      carrier-b: { condition: service_healthy }
+      carrier-c: { condition: service_healthy }
 
-  # Os simuladores carrier-a, carrier-b e carrier-c entram aqui (P2-5).
+  # Transportadoras simuladas: o mesmo código e a mesma imagem, com o perfil escolhido por CARRIER.
+  carrier-a:
+    <<: *simulator
+    environment: { CARRIER: a, PORT: 4001 }
+    ports: ["127.0.0.1:4001:4001"]
+    healthcheck:
+      <<: *simulator-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4001/health"]
+
+  carrier-b:
+    <<: *simulator
+    environment: { CARRIER: b, PORT: 4002 }
+    ports: ["127.0.0.1:4002:4002"]
+    healthcheck:
+      <<: *simulator-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4002/health"]
+
+  carrier-c:
+    <<: *simulator
+    environment: { CARRIER: c, PORT: 4003 }
+    ports: ["127.0.0.1:4003:4003"]
+    healthcheck:
+      <<: *simulator-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4003/health"]
