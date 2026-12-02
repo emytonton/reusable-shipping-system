@@ -1,4 +1,6 @@
 import { CarrierAAdapter } from './adapters/carrier-a.adapter';
+import { CarrierBAdapter } from './adapters/carrier-b.adapter';
+import { CarrierCAdapter } from './adapters/carrier-c.adapter';
 import type { CarrierAdapter, HttpCarrierOptions } from './carrier-adapter';
 
 export type CarrierAdapterFactory = (options: HttpCarrierOptions) => CarrierAdapter;
@@ -10,4 +12,6 @@ export type CarrierAdapterFactory = (options: HttpCarrierOptions) => CarrierAdap
  */
 export const carrierAdapterFactories: Readonly<Record<string, CarrierAdapterFactory>> = {
   'carrier-a': (options) => new CarrierAAdapter(options),
+  'carrier-b': (options) => new CarrierBAdapter(options),
+  'carrier-c': (options) => new CarrierCAdapter(options),
 };

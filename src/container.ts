@@ -4,7 +4,7 @@ import { carrierAdapterFactories } from './carriers/carrier-adapter-factories';
 import { CarrierRegistry } from './carriers/carrier-registry';
 import type { AppConfig } from './config';
 import { QuoteService } from './quotes/quote.service';
-import { PassThroughExecutor } from './resilience/pass-through-executor';
+import { CircuitBreakerExecutor } from './resilience/circuit-breaker-executor';
 
 /** Cria os adapters das transportadoras que têm URL configurada no ambiente. */
 function buildAdapters(config: AppConfig): CarrierAdapter[] {
@@ -25,8 +25,8 @@ function buildAdapters(config: AppConfig): CarrierAdapter[] {
 export function buildDependencies(config: AppConfig): AppDependencies {
   const carrierRegistry = new CarrierRegistry(buildAdapters(config));
 
-  // Provisório até a resiliência real (Retry + Circuit Breaker) entrar.
-  const resilienceExecutor = new PassThroughExecutor();
+  // Uma única instância: os circuitos precisam continuar os mesmos entre as requisições.
+  const resilienceExecutor = new CircuitBreakerExecutor(config.resilience);
 
   return {
     carrierRegistry,

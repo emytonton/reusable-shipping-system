@@ -1,0 +1,6 @@
+{
+  "name": "carrier-simulator",
+  "private": true,
+  "type": "module",
+  "description": "Transportadoras simuladas (A, B e C) para o serviço de frete"
+}
